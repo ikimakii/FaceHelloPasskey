@@ -8,158 +8,207 @@
     xmlns:local="using:PasskeyManager"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
+    <Page.Transitions>
+        <TransitionCollection>
+            <NavigationThemeTransition />
+        </TransitionCollection>
+    </Page.Transitions>
     <Page.Resources>
         <local:BitwiseFlagToVisibilityConverter x:Key="BitwiseFlagToVisibilityConverter" />
-        <Style x:Key="CardStyle" TargetType="Grid">
-            <Style.Setters>
-                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="Padding" Value="12" />
-                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-                <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
-            </Style.Setters>
-        </Style>
     </Page.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <StackPanel Orientation="Vertical">
-            <Image
-                Grid.ColumnSpan="2"
-                Width="56"
-                Margin="0,8,0,8"
-                Source="ms-appx:///Assets/StoreLogo.scale-400.png" />
-            <TextBlock
-                Grid.Row="1"
-                Grid.ColumnSpan="2"
-                HorizontalTextAlignment="Center"
-                Style="{StaticResource SubtitleTextBlockStyle}"
-                Text="Contoso Passkey Manager" />
-        </StackPanel>
-        <Grid
-            Grid.Row="1"
-            Padding="16"
-            ColumnSpacing="8"
-            RowSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+    <Grid Background="{ThemeResource GlassAmbientBackgroundBrush}">
+        <!-- Soft Ambient Gradient Orbs -->
+        <Canvas IsHitTestVisible="False">
+            <Ellipse
+                Canvas.Left="-90"
+                Canvas.Top="-90"
+                Width="300"
+                Height="300"
+                Fill="{ThemeResource GlassOrbPrimaryBrush}" />
+            <Ellipse
+                Canvas.Left="240"
+                Canvas.Top="240"
+                Width="320"
+                Height="320"
+                Fill="{ThemeResource GlassOrbSecondaryBrush}" />
+        </Canvas>
+
+        <Grid Padding="20,24,20,20" RowSpacing="16">
+            <Grid.ChildrenTransitions>
+                <TransitionCollection>
+                    <EntranceThemeTransition FromVerticalOffset="16" IsStaggeringEnabled="True" />
+                    <RepositionThemeTransition />
+                </TransitionCollection>
+            </Grid.ChildrenTransitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <RichTextBlock
-                Grid.Row="0"
-                Grid.ColumnSpan="2"
-                HorizontalAlignment="Left">
-                <Paragraph x:Name="textContent">
-                    <InlineUIContainer>
-                        <Border Padding="4">
-                            <TextBlock 
-                                Text="Select a passkey to sign in to"/>
-                        </Border>
-                    </InlineUIContainer>
-                    <InlineUIContainer>
-                        <Border
-                            Padding="0,4"
-                            CornerRadius="{ThemeResource HyperlinkFocusRectCornerRadius}">
-                            <TextBlock 
-                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                Text="" x:Name="rpNameBlock"/>
-                        </Border>
-                    </InlineUIContainer>
-                </Paragraph>
-            </RichTextBlock>
+
+            <!-- Hero Header -->
+            <StackPanel HorizontalAlignment="Center" Orientation="Vertical" Spacing="8">
+                <Border
+                    Width="68"
+                    Height="68"
+                    HorizontalAlignment="Center"
+                    Background="{ThemeResource GlassSurfaceElevatedBrush}"
+                    BorderBrush="{ThemeResource GlassBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="20">
+                    <Image
+                        Width="44"
+                        Height="44"
+                        Source="ms-appx:///Assets/StoreLogo.scale-400.png" />
+                </Border>
+                <TextBlock
+                    HorizontalTextAlignment="Center"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Text="FaceHello Passkey Manager" />
+            </StackPanel>
+
+            <!-- Main Content -->
             <Grid
                 Grid.Row="1"
-                Grid.ColumnSpan="2"
-                Style="{StaticResource CardStyle}">
-                <ListView ItemsSource="{x:Bind CredentialList.credentials}" 
-                          IsItemClickEnabled="False" 
-                          SelectionMode="Single"
-                          SelectionChanged="SelectionChanged"
-                          Loaded="ListView_Loaded">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="local:Credential">
-                            <Grid Padding="8" ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <FontIcon
-                                    Grid.RowSpan="2"
-                                    Grid.Column="1"
-                                    FontSize="16"
-                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                    Glyph="&#xF427;" />
-                                <TextBlock Grid.Column="2" Text="{x:Bind UserName}" />
+                ColumnSpacing="12"
+                RowSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <RichTextBlock
+                    Grid.Row="0"
+                    Grid.ColumnSpan="2"
+                    HorizontalAlignment="Left">
+                    <Paragraph x:Name="textContent">
+                        <InlineUIContainer>
+                            <Border Padding="0,4,4,4">
                                 <TextBlock
-                                    Grid.Row="1"
-                                    Grid.Column="2"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind RpName}" />
-                                <Border
-                                    Grid.RowSpan="2"
-                                    Grid.Column="3"
-                                    Padding="4"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource SystemFillColorSuccessBackground}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Visibility="{x:Bind CredentialOptions,Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=Success}">
-                                    <TextBlock 
-                                        Foreground="{ThemeResource SystemFillColorSuccess}"
-                                        FontSize="14"
-                                        Text="Success" />
-                                </Border>
-                                <Border
-                                    Grid.RowSpan="2"
-                                    Grid.Column="4"
-                                    Padding="4"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource SystemFillColorCriticalBackground}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Visibility="{x:Bind CredentialOptions,Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=Failed}">
-                                    <TextBlock 
-                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                        FontSize="14" 
-                                        Text="Failed" />
-                                </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+                                    Text="Select a passkey to sign in to" />
+                            </Border>
+                        </InlineUIContainer>
+                        <InlineUIContainer>
+                            <Border
+                                Padding="8,3"
+                                Background="{ThemeResource GlassAccentGlowBrush}"
+                                BorderBrush="{ThemeResource GlassAccentBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <TextBlock
+                                    x:Name="rpNameBlock"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Text="" />
+                            </Border>
+                        </InlineUIContainer>
+                    </Paragraph>
+                </RichTextBlock>
+
+                <Grid
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Padding="10"
+                    Style="{StaticResource GlassCardStyle}">
+                    <ListView
+                        IsItemClickEnabled="False"
+                        ItemContainerStyle="{StaticResource GlassListViewItemStyle}"
+                        ItemsSource="{x:Bind CredentialList.credentials}"
+                        Loaded="ListView_Loaded"
+                        SelectionChanged="SelectionChanged"
+                        SelectionMode="Single">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:Credential">
+                                <Grid Padding="8,6" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Border
+                                        Grid.RowSpan="2"
+                                        Grid.Column="0"
+                                        Width="34"
+                                        Height="34"
+                                        Background="{ThemeResource GlassAccentGlowBrush}"
+                                        BorderBrush="{ThemeResource GlassAccentBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10">
+                                        <FontIcon
+                                            FontSize="15"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xF427;" />
+                                    </Border>
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Bind UserName}" />
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind RpName}" />
+                                    <Border
+                                        Grid.RowSpan="2"
+                                        Grid.Column="2"
+                                        Background="{ThemeResource SystemFillColorSuccessBackground}"
+                                        BorderBrush="{ThemeResource GlassSubtleBorderBrush}"
+                                        Style="{StaticResource GlassBadgeBorderStyle}"
+                                        Visibility="{x:Bind CredentialOptions, Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=Success}">
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{ThemeResource SystemFillColorSuccess}"
+                                            Text="Success" />
+                                    </Border>
+                                    <Border
+                                        Grid.RowSpan="2"
+                                        Grid.Column="3"
+                                        Background="{ThemeResource SystemFillColorCriticalBackground}"
+                                        BorderBrush="{ThemeResource GlassSubtleBorderBrush}"
+                                        Style="{StaticResource GlassBadgeBorderStyle}"
+                                        Visibility="{x:Bind CredentialOptions, Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=Failed}">
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                            Text="Failed" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+
+                <Button
+                    x:Name="createButton"
+                    Grid.Row="2"
+                    HorizontalAlignment="Stretch"
+                    Click="Create_Assertion"
+                    Content="Sign in"
+                    Style="{StaticResource GlassAccentButtonStyle}" />
+                <Button
+                    x:Name="cancelButton"
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    Click="Cancel_Plugin_Action"
+                    Content="Cancel"
+                    Style="{StaticResource GlassButtonStyle}" />
             </Grid>
-            <Button
-                x:Name="createButton"
-                Grid.Row="2"
-                HorizontalAlignment="Stretch"
-                Click="Create_Assertion"
-                Content="Sign in"
-                Style="{StaticResource AccentButtonStyle}" />
-            <Button
-                x:Name="cancelButton"
-                Grid.Row="2"
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                Click="Cancel_Plugin_Action"
-                Content="Cancel" />
         </Grid>
     </Grid>
 </Page>

@@ -10,9 +10,140 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <!-- Ambient soft gradient layered over DesktopAcrylicBackdrop -->
+                    <LinearGradientBrush x:Key="GlassAmbientBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#4416203A" Offset="0.0" />
+                        <GradientStop Color="#38102A3A" Offset="0.48" />
+                        <GradientStop Color="#4425163B" Offset="1.0" />
+                    </LinearGradientBrush>
+
+                    <!-- Ambient radial accent orbs -->
+                    <RadialGradientBrush x:Key="GlassOrbPrimaryBrush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                        <GradientStop Color="#3638BDF8" Offset="0.0" />
+                        <GradientStop Color="#0038BDF8" Offset="1.0" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="GlassOrbSecondaryBrush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                        <GradientStop Color="#32A855F7" Offset="0.0" />
+                        <GradientStop Color="#00A855F7" Offset="1.0" />
+                    </RadialGradientBrush>
+
+                    <!-- Frosted glass card surface & borders -->
+                    <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#33FFFFFF" Opacity="0.16" />
+                    <SolidColorBrush x:Key="GlassSurfaceElevatedBrush" Color="#44FFFFFF" Opacity="0.22" />
+                    <SolidColorBrush x:Key="GlassInnerSurfaceBrush" Color="#280A0E1A" />
+                    <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#55FFFFFF" Offset="0.0" />
+                        <GradientStop Color="#1EFFFFFF" Offset="0.5" />
+                        <GradientStop Color="#33FFFFFF" Offset="1.0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GlassSubtleBorderBrush" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="GlassHoverBrush" Color="#22FFFFFF" />
+                    <SolidColorBrush x:Key="GlassPressedBrush" Color="#14FFFFFF" />
+                    <SolidColorBrush x:Key="GlassAccentGlowBrush" Color="#2838BDF8" />
+                    <SolidColorBrush x:Key="GlassAccentBorderBrush" Color="#6638BDF8" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Light">
+                    <!-- Soft frosted ambient gradient for Light theme -->
+                    <LinearGradientBrush x:Key="GlassAmbientBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#48E0F2FE" Offset="0.0" />
+                        <GradientStop Color="#40EDE9FE" Offset="0.5" />
+                        <GradientStop Color="#48FCE7F3" Offset="1.0" />
+                    </LinearGradientBrush>
+
+                    <RadialGradientBrush x:Key="GlassOrbPrimaryBrush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                        <GradientStop Color="#320EA5E9" Offset="0.0" />
+                        <GradientStop Color="#000EA5E9" Offset="1.0" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="GlassOrbSecondaryBrush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                        <GradientStop Color="#2C8B5CF6" Offset="0.0" />
+                        <GradientStop Color="#008B5CF6" Offset="1.0" />
+                    </RadialGradientBrush>
+
+                    <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#A8FFFFFF" />
+                    <SolidColorBrush x:Key="GlassSurfaceElevatedBrush" Color="#C8FFFFFF" />
+                    <SolidColorBrush x:Key="GlassInnerSurfaceBrush" Color="#70FFFFFF" />
+                    <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#DDFFFFFF" Offset="0.0" />
+                        <GradientStop Color="#55FFFFFF" Offset="0.5" />
+                        <GradientStop Color="#99FFFFFF" Offset="1.0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GlassSubtleBorderBrush" Color="#330F172A" />
+                    <SolidColorBrush x:Key="GlassHoverBrush" Color="#66FFFFFF" />
+                    <SolidColorBrush x:Key="GlassPressedBrush" Color="#44FFFFFF" />
+                    <SolidColorBrush x:Key="GlassAccentGlowBrush" Color="#240284C7" />
+                    <SolidColorBrush x:Key="GlassAccentBorderBrush" Color="#550284C7" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Shared Glassmorphism Card Style -->
+            <Style x:Key="GlassCardStyle" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource GlassSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource GlassBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!-- Subtle Section Header Typography -->
+            <Style x:Key="GlassSectionHeaderStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="CharacterSpacing" Value="40" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <!-- Modern Frosted Button -->
+            <Style x:Key="GlassButtonStyle" TargetType="Button">
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="Background" Value="{ThemeResource GlassSurfaceElevatedBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource GlassBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+
+            <!-- Modern Accent Button -->
+            <Style x:Key="GlassAccentButtonStyle" TargetType="Button">
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+            </Style>
+
+            <!-- Modern Frosted DropDownButton -->
+            <Style x:Key="GlassDropDownButtonStyle" TargetType="DropDownButton">
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="12,7" />
+                <Setter Property="Background" Value="{ThemeResource GlassSurfaceElevatedBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource GlassBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+
+            <!-- Modern Frosted ToggleSplitButton -->
+            <Style x:Key="GlassToggleSplitButtonStyle" TargetType="ToggleSplitButton">
+                <Setter Property="CornerRadius" Value="10" />
+            </Style>
+
+            <!-- Pill Badge Style -->
+            <Style x:Key="GlassBadgeBorderStyle" TargetType="Border">
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- Smooth ListViewItem Container Style -->
+            <Style x:Key="GlassListViewItemStyle" TargetType="ListViewItem">
+                <Setter Property="Margin" Value="0,3" />
+                <Setter Property="Padding" Value="6,4" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -7,6 +7,11 @@
     xmlns:local="using:PasskeyManager"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
+    <Page.Transitions>
+        <TransitionCollection>
+            <NavigationThemeTransition />
+        </TransitionCollection>
+    </Page.Transitions>
     <Page.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -16,330 +21,436 @@
                     <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="{ThemeResource SystemFillColorCritical}" />
                     <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="{ThemeResource SystemFillColorCaution}" />
                     <SolidColorBrush x:Key="SystemFillColorNeutralBrush" Color="{ThemeResource SystemFillColorNeutral}" />
-                    <Style x:Key="CardStyle" TargetType="Grid">
-                        <Style.Setters>
-                            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-                            <Setter Property="BorderThickness" Value="1" />
-                            <Setter Property="Padding" Value="12" />
-                            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-                            <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
-                        </Style.Setters>
-                    </Style>
                 </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Page.Resources>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal">
-            <Image
-                Width="16"
-                Height="16"
-                Margin="16,0,8,0"
-                Source="ms-appx:///Assets/icon.ico" />
-            <TextBlock
-                VerticalAlignment="Center"
-                Style="{StaticResource CaptionTextBlockStyle}"
-                Text="Contoso Passkey Manager" />
-        </StackPanel>
-        <Grid
-            Grid.Row="1"
-            Padding="16,24,16,16"
-            ColumnSpacing="24"
-            RowSpacing="8"
-            Visibility="Visible">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+
+    <Grid Background="{ThemeResource GlassAmbientBackgroundBrush}">
+        <!-- Soft Ambient Gradient Orbs -->
+        <Canvas IsHitTestVisible="False">
+            <Ellipse
+                Canvas.Left="-120"
+                Canvas.Top="-120"
+                Width="420"
+                Height="420"
+                Fill="{ThemeResource GlassOrbPrimaryBrush}" />
+            <Ellipse
+                Canvas.Left="520"
+                Canvas.Top="260"
+                Width="460"
+                Height="460"
+                Fill="{ThemeResource GlassOrbSecondaryBrush}" />
+        </Canvas>
+
+        <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Plugin" />
+            <!-- Frosted Top Title Bar -->
+            <Border
+                Padding="20,12"
+                Background="{ThemeResource GlassSurfaceBrush}"
+                BorderBrush="{ThemeResource GlassSubtleBorderBrush}"
+                BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border
+                        Width="32"
+                        Height="32"
+                        Background="{ThemeResource GlassAccentGlowBrush}"
+                        BorderBrush="{ThemeResource GlassAccentBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                        <Image
+                            Width="18"
+                            Height="18"
+                            Source="ms-appx:///Assets/icon.ico" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Text="FaceHello Passkey Manager" />
+                        <TextBlock
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Windows Hello Biometric Passkey Vault" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Main Content Grid -->
             <Grid
                 Grid.Row="1"
-                Grid.ColumnSpan="2"
-                Padding="12"
-                Style="{StaticResource CardStyle}">
+                Padding="20,18,20,20"
+                ColumnSpacing="20"
+                RowSpacing="10"
+                Visibility="Visible">
+                <Grid.ChildrenTransitions>
+                    <TransitionCollection>
+                        <EntranceThemeTransition FromVerticalOffset="18" IsStaggeringEnabled="True" />
+                        <RepositionThemeTransition />
+                    </TransitionCollection>
+                </Grid.ChildrenTransitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="pluginStateTextBlock" VerticalAlignment="Center">
-                    <Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="State:" />
-                    <Run
-                        x:Name="pluginStateRun"
-                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                        Text="" />
-                </TextBlock>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Plugin Section -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon
+                        FontSize="13"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xEA86;" />
+                    <TextBlock Style="{StaticResource GlassSectionHeaderStyle}" Text="PLUGIN STATUS" />
+                </StackPanel>
+
+                <Grid
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Style="{StaticResource GlassCardStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="10">
+                        <Border
+                            Padding="10,5"
+                            Background="{ThemeResource GlassInnerSurfaceBrush}"
+                            BorderBrush="{ThemeResource GlassSubtleBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <TextBlock x:Name="pluginStateTextBlock" VerticalAlignment="Center" FontSize="13">
+                                <Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="State: " />
+                                <Run
+                                    x:Name="pluginStateRun"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                    Text="" />
+                            </TextBlock>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            x:Name="registerPluginButton"
+                            Click="registerPluginButton_Click"
+                            Content="Register"
+                            Style="{StaticResource GlassAccentButtonStyle}" />
+                        <Button
+                            x:Name="updatePluginButton"
+                            Click="updatePluginButton_Click"
+                            Content="Update"
+                            Style="{StaticResource GlassAccentButtonStyle}" />
+                        <Button
+                            x:Name="activatePluginButton"
+                            Click="activatePluginButton_Click"
+                            Content="Enable"
+                            Style="{StaticResource GlassAccentButtonStyle}" />
+                        <Button
+                            x:Name="unregisterPluginButton"
+                            Click="unregisterPluginButton_Click"
+                            Content="Remove"
+                            Style="{StaticResource GlassButtonStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Stats Section -->
                 <StackPanel
+                    Grid.Row="2"
+                    Margin="0,8,0,0"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <FontIcon
+                        FontSize="13"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xE9D9;" />
+                    <TextBlock Style="{StaticResource GlassSectionHeaderStyle}" Text="VAULT STATS" />
+                </StackPanel>
+
+                <Grid Grid.Row="3" Style="{StaticResource GlassCardStyle}">
+                    <InfoBarPanel>
+                        <TextBlock x:Name="credentialStateTextBlock1" LineHeight="24">
+                            <Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Local DB: " />
+                            <Run x:Name="credsStatsRun1" FontWeight="SemiBold" Text="Not available" />
+                            <LineBreak />
+                            <Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Windows Cache Stats: " />
+                            <Run x:Name="credsStatsRun2" FontWeight="SemiBold" Text="Not available" />
+                        </TextBlock>
+                    </InfoBarPanel>
+                </Grid>
+
+                <!-- Configuration Section -->
+                <StackPanel
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Margin="0,8,0,0"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <FontIcon
+                        FontSize="13"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xE713;" />
+                    <TextBlock Style="{StaticResource GlassSectionHeaderStyle}" Text="CONFIGURATION &amp; FACE BIOMETRICS" />
+                </StackPanel>
+
+                <Grid
+                    Grid.Row="3"
+                    Grid.Column="1"
+                    Style="{StaticResource GlassCardStyle}">
+                    <StackPanel Orientation="Vertical" Spacing="14">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <ToggleSplitButton
+                                x:Name="VaultUnlockControl"
+                                VerticalAlignment="Bottom"
+                                Content="Vault Unlocked"
+                                IsCheckedChanged="VaultUnlockControl_IsCheckedChanged"
+                                Style="{StaticResource GlassToggleSplitButtonStyle}">
+                                <ToggleSplitButton.Flyout>
+                                    <Flyout Placement="Bottom">
+                                        <ToggleSwitch
+                                            x:Name="vaultLockSwitch"
+                                            Header="Unlock Method"
+                                            IsOn="False"
+                                            OffContent="Consent"
+                                            OnContent="Passkey"
+                                            Toggled="vaultLockSwitch_Toggled">
+                                            <ToggleSwitch.HeaderTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock
+                                                        Margin="0"
+                                                        Padding="0"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                        Text="{Binding}" />
+                                                </DataTemplate>
+                                            </ToggleSwitch.HeaderTemplate>
+                                        </ToggleSwitch>
+                                    </Flyout>
+                                </ToggleSplitButton.Flyout>
+                            </ToggleSplitButton>
+                            <ToggleSwitch
+                                x:Name="silentOperationSwitch"
+                                Header="Minimize UI"
+                                IsOn="False"
+                                OffContent="Show"
+                                OnContent="Hide"
+                                Toggled="silentOperationSwitch_Toggled">
+                                <ToggleSwitch.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock
+                                            Margin="0"
+                                            Padding="0"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{Binding}" />
+                                    </DataTemplate>
+                                </ToggleSwitch.HeaderTemplate>
+                            </ToggleSwitch>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource GlassSubtleBorderBrush}" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button
+                                x:Name="enrollFaceButton"
+                                Click="EnrollFace_Click"
+                                Content="Daftarkan Wajah / Enroll Face"
+                                Style="{StaticResource GlassAccentButtonStyle}" />
+                            <TextBlock
+                                x:Name="enrollStatusBlock"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="Memeriksa status wajah..." />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Credentials Section -->
+                <StackPanel
+                    Grid.Row="4"
+                    Margin="0,8,0,0"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <FontIcon
+                        FontSize="13"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xE8D7;" />
+                    <TextBlock Style="{StaticResource GlassSectionHeaderStyle}" Text="CREDENTIALS" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Row="5"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <Button
+                        x:Name="refreshButton"
+                        Click="refreshButton_Click"
+                        Content="Refresh"
+                        Style="{StaticResource GlassAccentButtonStyle}" />
+                    <DropDownButton Content="Add" Style="{StaticResource GlassDropDownButtonStyle}">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="addAllPluginCredentials_Click" Text="All Passkeys to Cache" />
+                                <MenuFlyoutItem
+                                    x:Name="selectedAddButton"
+                                    Click="addSelectedCredentials_Click"
+                                    IsEnabled="False"
+                                    Text="Selected Passkeys to Cache" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <DropDownButton Content="Delete" Style="{StaticResource GlassDropDownButtonStyle}">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="deleteAllPluginCredentials_Click" Text="All Passkeys from Cache" />
+                                <MenuFlyoutItem
+                                    x:Name="deleteSelectedCacheButton"
+                                    Click="deleteSelectedPluginCredentials_Click"
+                                    Text="Selected Passkeys from Cache" />
+                                <MenuFlyoutItem
+                                    x:Name="deleteSelectedLocalButton"
+                                    Click="deleteSelectedPluginCredentialsEverywhere_Click"
+                                    Text="Selected Passkeys everywhere" />
+                                <MenuFlyoutItem Click="deleteAllLocalCredentials_Click" Text="All Passkeys from Local" />
+                                <MenuFlyoutItem Click="deleteAllCredentials_Click" Text="All Passkeys everywhere" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                </StackPanel>
+
+                <Grid
+                    Grid.Row="6"
+                    Padding="10"
+                    VerticalAlignment="Stretch"
+                    Style="{StaticResource GlassCardStyle}">
+                    <ListView
+                        x:Name="credentialListView"
+                        IsItemClickEnabled="False"
+                        ItemContainerStyle="{StaticResource GlassListViewItemStyle}"
+                        ItemsSource="{x:Bind CredentialList.credentials}"
+                        SelectionChanged="SelectionChanged"
+                        SelectionMode="Multiple">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:Credential">
+                                <Grid Padding="8,6" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Border
+                                        Grid.RowSpan="2"
+                                        Grid.Column="0"
+                                        Width="34"
+                                        Height="34"
+                                        Background="{ThemeResource GlassAccentGlowBrush}"
+                                        BorderBrush="{ThemeResource GlassAccentBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10">
+                                        <FontIcon
+                                            FontSize="15"
+                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xF427;" />
+                                    </Border>
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Bind UserName}" />
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind RpName}" />
+                                    <Border
+                                        Grid.RowSpan="2"
+                                        Grid.Column="2"
+                                        Background="{ThemeResource GlassInnerSurfaceBrush}"
+                                        BorderBrush="{ThemeResource GlassSubtleBorderBrush}"
+                                        Style="{StaticResource GlassBadgeBorderStyle}"
+                                        Visibility="{x:Bind CredentialOptions, Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=AutofillCapable}">
+                                        <TextBlock FontSize="11" FontWeight="SemiBold" Text="Autofill" />
+                                    </Border>
+                                    <Border
+                                        Grid.RowSpan="2"
+                                        Grid.Column="3"
+                                        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                                        BorderBrush="{ThemeResource GlassSubtleBorderBrush}"
+                                        Style="{StaticResource GlassBadgeBorderStyle}"
+                                        Visibility="{x:Bind CredentialOptions, Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=MetadataStale}">
+                                        <TextBlock
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                            Text="Stale" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+
+                <!-- Logs Section -->
+                <StackPanel
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    Margin="0,8,0,0"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <FontIcon
+                        FontSize="13"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xE756;" />
+                    <TextBlock Style="{StaticResource GlassSectionHeaderStyle}" Text="ACTIVITY LOGS" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Row="5"
                     Grid.Column="1"
                     Orientation="Horizontal"
                     Spacing="8">
                     <Button
-                        x:Name="registerPluginButton"
-                        Click="registerPluginButton_Click"
-                        Content="Register"
-                        Style="{StaticResource AccentButtonStyle}" />
-                    <Button
-                        x:Name="updatePluginButton"
-                        Click="updatePluginButton_Click"
-                        Content="Update"
-                        Style="{StaticResource AccentButtonStyle}" />
-                    <Button
-                        x:Name="activatePluginButton"
-                        Click="activatePluginButton_Click"
-                        Content="Enable"
-                        Style="{StaticResource AccentButtonStyle}" />
-                    <Button
-                        x:Name="unregisterPluginButton"
-                        Click="unregisterPluginButton_Click"
-                        Content="Remove" />
+                        x:Name="clearLogsButton"
+                        Click="clearLogsButton_Click"
+                        Content="Clear Logs"
+                        Style="{StaticResource GlassButtonStyle}" />
                 </StackPanel>
-            </Grid>
 
-
-            <TextBlock
-                Grid.Row="2"
-                Margin="0,16,0,0"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="Stats" />
-            <Grid Grid.Row="3" Style="{StaticResource CardStyle}">
-                <InfoBarPanel>
-                    <TextBlock x:Name="credentialStateTextBlock1">
-                        <Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Local DB:" />
-                        <Run x:Name="credsStatsRun1" Text="Not available" />
-                        <LineBreak /><Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Windows Cache Stats:" />
-                        <Run x:Name="credsStatsRun2" Text="Not available" />
-                    </TextBlock>
-                </InfoBarPanel>
-            </Grid>
-            <TextBlock
-                Grid.Row="2"
-                Grid.Column="1"
-                Margin="0,16,0,0"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="Configuration" />
-            <Grid
-                Grid.Row="3"
-                Grid.Column="1"
-                Style="{StaticResource CardStyle}">
-
-                <StackPanel
+                <Grid
+                    Grid.Row="6"
                     Grid.Column="1"
-                    Orientation="Vertical"
-                    Spacing="12">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ToggleSplitButton
-                        x:Name="VaultUnlockControl"
-                        Content="Vault Unlocked"
-                        IsCheckedChanged="VaultUnlockControl_IsCheckedChanged">
-                        <ToggleSplitButton.Flyout>
-                            <Flyout Placement="Bottom">
-                                <ToggleSwitch
-                                    x:Name="vaultLockSwitch"
-                                    Header="Unlock Method"
-                                    IsOn="False"
-                                    OffContent="Consent"
-                                    OnContent="Passkey"
-                                    Toggled="vaultLockSwitch_Toggled">
-                                    <ToggleSwitch.HeaderTemplate>
-                                        <DataTemplate>
-                                            <TextBlock
-                                                Margin="0,0,0,0"
-                                                Padding="0,0,0,0"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                Text="{Binding}" />
-                                        </DataTemplate>
-                                    </ToggleSwitch.HeaderTemplate>
-                                </ToggleSwitch>
-                            </Flyout>
-                        </ToggleSplitButton.Flyout>
-                    </ToggleSplitButton>
-                    <ToggleSwitch
-                        x:Name="silentOperationSwitch"
-                        Header="Minimize UI"
-                        IsOn="False"
-                        OffContent="Show"
-                        OnContent="Hide"
-                        Toggled="silentOperationSwitch_Toggled">
-                        <ToggleSwitch.HeaderTemplate>
-                            <DataTemplate>
-                                <TextBlock
-                                    Margin="0,0,0,0"
-                                    Padding="0,0,0,0"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{Binding}" />
-                            </DataTemplate>
-                        </ToggleSwitch.HeaderTemplate>
-                    </ToggleSwitch>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button
-                        x:Name="enrollFaceButton"
-                        Click="EnrollFace_Click"
-                        Content="Daftarkan Wajah / Enroll Face"
-                        Style="{StaticResource AccentButtonStyle}" />
-                    <TextBlock
-                        x:Name="enrollStatusBlock"
-                        VerticalAlignment="Center"
-                        Text="Memeriksa status wajah..." />
-                </StackPanel>
-                </StackPanel>
+                    Padding="14"
+                    VerticalAlignment="Stretch"
+                    Background="{ThemeResource GlassInnerSurfaceBrush}"
+                    BorderBrush="{ThemeResource GlassBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16">
+                    <ScrollViewer x:Name="statusScrollArea" VerticalScrollBarVisibility="Auto">
+                        <RichTextBlock x:Name="statusTextBlock" FontFamily="Cascadia Code, Consolas" LineHeight="20">
+                            <Paragraph x:Name="textContent" FontSize="12" />
+                        </RichTextBlock>
+                    </ScrollViewer>
+                </Grid>
             </Grid>
-
-
-            <TextBlock
-                Grid.Row="4"
-                Margin="0,16,0,0"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="Credentials" />
-            <StackPanel
-                Grid.Row="5"
-                Orientation="Horizontal"
-                Spacing="8">
-                <Button
-                    x:Name="refreshButton"
-                    Click="refreshButton_Click"
-                    Content="Refresh"
-                    Style="{StaticResource AccentButtonStyle}" />
-                <DropDownButton Content="Add">
-                    <DropDownButton.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="addAllPluginCredentials_Click" Text="All Passkeys to Cache" />
-                            <MenuFlyoutItem
-                                x:Name="selectedAddButton"
-                                Click="addSelectedCredentials_Click"
-                                IsEnabled="False"
-                                Text="Selected Passkeys to Cache" />
-                        </MenuFlyout>
-                    </DropDownButton.Flyout>
-                </DropDownButton>
-                <DropDownButton Content="Delete">
-                    <DropDownButton.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="deleteAllPluginCredentials_Click" Text="All Passkeys from Cache" />
-                            <MenuFlyoutItem
-                                x:Name="deleteSelectedCacheButton"
-                                Click="deleteSelectedPluginCredentials_Click"
-                                Text="Selected Passkeys from Cache" />
-                            <MenuFlyoutItem
-                                x:Name="deleteSelectedLocalButton"
-                                Click="deleteSelectedPluginCredentialsEverywhere_Click"
-                                Text="Selected Passkeys everywhere" />
-                            <MenuFlyoutItem Click="deleteAllLocalCredentials_Click" Text="All Passkeys from Local" />
-                            <MenuFlyoutItem Click="deleteAllCredentials_Click" Text="All Passkeys everywhere" />
-                        </MenuFlyout>
-                    </DropDownButton.Flyout>
-                </DropDownButton>
-            </StackPanel>
-            <Grid
-                Grid.Row="6"
-                VerticalAlignment="Stretch"
-                Style="{StaticResource CardStyle}">
-                <ListView
-                    x:Name="credentialListView"
-                    IsItemClickEnabled="False"
-                    ItemsSource="{x:Bind CredentialList.credentials}"
-                    SelectionChanged="SelectionChanged"
-                    SelectionMode="Multiple">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="local:Credential">
-                            <Grid Padding="8" ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="28" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <FontIcon
-                                    Grid.RowSpan="2"
-                                    Grid.Column="0"
-                                    FontSize="16"
-                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                    Glyph="&#xF427;" />
-                                <TextBlock Grid.Column="1" Text="{x:Bind UserName}" />
-                                <TextBlock
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind RpName}" />
-                                <Border
-                                    Grid.RowSpan="2"
-                                    Grid.Column="2"
-                                    Padding="4"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Visibility="{x:Bind CredentialOptions, Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=AutofillCapable}">
-                                    <TextBlock FontSize="12" Text="Autofill" />
-                                </Border>
-                                <Border
-                                    Grid.RowSpan="2"
-                                    Grid.Column="3"
-                                    Padding="4"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource ControlCornerRadius}"
-                                    Visibility="{x:Bind CredentialOptions, Converter={StaticResource BitwiseFlagToVisibilityConverter}, ConverterParameter=MetadataStale}">
-                                    <TextBlock
-                                        FontSize="12"
-                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                        Text="Stale" />
-                                </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
-            </Grid>
-
-            <TextBlock
-                Grid.Row="4"
-                Grid.Column="1"
-                Margin="0,16,0,0"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="Logs" />
-            <Grid
-                Grid.Row="6"
-                Grid.Column="1"
-                VerticalAlignment="Stretch"
-                Style="{StaticResource CardStyle}">
-                <ScrollViewer x:Name="statusScrollArea" VerticalScrollBarVisibility="Auto">
-                    <RichTextBlock x:Name="statusTextBlock" FontFamily="Cascadia Code">
-                        <Paragraph x:Name="textContent" FontSize="12" />
-                    </RichTextBlock>
-                </ScrollViewer>
-            </Grid>
-
-            <StackPanel
-                Grid.Row="5"
-                Grid.Column="1"
-                Orientation="Horizontal"
-                Spacing="8">
-                <Button
-                    x:Name="clearLogsButton"
-                    Click="clearLogsButton_Click"
-                    Content="Clear" />
-            </StackPanel>
         </Grid>
     </Grid>
 </Page>
