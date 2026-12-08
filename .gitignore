@@ -1,0 +1,29 @@
+# Certificates / private keys
+cert/*.pfx
+
+# Visual Studio / C++ / WinRT build artifacts
+.vs/
+Generated Files/
+packages/
+x64/
+x86/
+Win32/
+ARM64/
+Debug/
+Release/
+AppPackages/
+BundleArtifacts/
+*.user
+*.suo
+*.pdb
+*.obj
+*.ilk
+*.ipch
+*.tlog
+*.log
+*.msix
+*.appx
+*.appxbundle
+*.msixbundle
+__pycache__/
+*.pyc
