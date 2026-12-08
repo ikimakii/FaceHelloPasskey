@@ -214,34 +214,7 @@
                     Style="{StaticResource GlassCardStyle}">
                     <StackPanel Orientation="Vertical" Spacing="14">
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <ToggleSplitButton
-                                x:Name="VaultUnlockControl"
-                                VerticalAlignment="Bottom"
-                                Content="Vault Unlocked"
-                                IsCheckedChanged="VaultUnlockControl_IsCheckedChanged"
-                                Style="{StaticResource GlassToggleSplitButtonStyle}">
-                                <ToggleSplitButton.Flyout>
-                                    <Flyout Placement="Bottom">
-                                        <ToggleSwitch
-                                            x:Name="vaultLockSwitch"
-                                            Header="Unlock Method"
-                                            IsOn="False"
-                                            OffContent="Consent"
-                                            OnContent="Passkey"
-                                            Toggled="vaultLockSwitch_Toggled">
-                                            <ToggleSwitch.HeaderTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock
-                                                        Margin="0"
-                                                        Padding="0"
-                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                        Text="{Binding}" />
-                                                </DataTemplate>
-                                            </ToggleSwitch.HeaderTemplate>
-                                        </ToggleSwitch>
-                                    </Flyout>
-                                </ToggleSplitButton.Flyout>
-                            </ToggleSplitButton>
+                            <!-- Sample vault-unlock UI removed for release: face verification is the only unlock gate. -->
                             <ToggleSwitch
                                 x:Name="silentOperationSwitch"
                                 Header="Minimize UI"

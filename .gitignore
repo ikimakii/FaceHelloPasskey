@@ -1,29 +1,28 @@
-# Certificates / private keys
+# Signing private key - NEVER commit
 cert/*.pfx
 
-# Visual Studio / C++ / WinRT build artifacts
-.vs/
-Generated Files/
-packages/
-x64/
-x86/
-Win32/
-ARM64/
-Debug/
-Release/
+# Build outputs
 AppPackages/
-BundleArtifacts/
-*.user
-*.suo
-*.pdb
-*.obj
-*.ilk
-*.ipch
-*.tlog
-*.log
+AppPackagesPasskeyManager*/
+build/
+release/
+cpp/x64/
+cpp/PasskeyManager/
+cpp/Generated Files/
+cpp/packages/
 *.msix
+*.msixbundle
+*.msixsym
 *.appx
 *.appxbundle
-*.msixbundle
+*.pdb
+*.exp
+*.lib
+*.tlog
+
+# Downloaded build tools
+tools/
+
+# Python caches
 __pycache__/
 *.pyc

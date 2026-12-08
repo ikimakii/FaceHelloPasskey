@@ -5,11 +5,11 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <vector>
 
-static constexpr GUID contosoplugin_guid // 47672d57-3c93-4671-ad2f-f8a7367e3925 (FaceHello Passkey)
+static constexpr GUID facehelloplugin_guid // 47672d57-3c93-4671-ad2f-f8a7367e3925 (FaceHello Passkey)
 {
     0x47672d57, 0x3c93, 0x4671, { 0xad, 0x2f, 0xf8, 0xa7, 0x36, 0x7e, 0x39, 0x25 }
 };
-static_assert(contosoplugin_guid.Data1 != 0x7fa07696, "Please replace the GUID value contosoplugin_guid above with your GUID using guidgen.exe");
+static_assert(facehelloplugin_guid.Data1 != 0x7fa07696, "Please replace the GUID value facehelloplugin_guid above with your GUID using guidgen.exe");
 
 static constexpr wchar_t contosoplugin_key_domain[] = L"facehello-passkey/";
 

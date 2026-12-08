@@ -46,7 +46,7 @@ namespace {
         THROW_IF_FAILED(WebAuthNPluginRegisterStatusChangeCallback(
             &WebAuthNStatusChangeCallback,
             context,
-            contosoplugin_guid,
+            facehelloplugin_guid,
             &cookie));
         return cookie;
     }
@@ -70,14 +70,9 @@ namespace winrt::PasskeyManager::implementation
         co_await winrt::resume_background();
         auto hr = PluginRegistrationManager::getInstance().RefreshPluginState();
         auto pluginState = PluginRegistrationManager::getInstance().GetPluginState();
-        bool vaultLocked = PluginCredentialManager::getInstance().GetVaultLock();
         bool silentOperation = PluginCredentialManager::getInstance().GetSilentOperation();
-        VaultUnlockMethod vaultUnlockMethod = PluginCredentialManager::getInstance().GetVaultUnlockMethod();
 
         co_await ui_thread;
-        VaultUnlockControl().IsChecked(vaultLocked);
-        UpdateVaultUnlockControlText(vaultLocked);
-        vaultLockSwitch().IsOn(vaultUnlockMethod == VaultUnlockMethod::Passkey);
         silentOperationSwitch().IsOn(silentOperation);
         if (FAILED(hr))
         {
@@ -101,79 +96,8 @@ namespace winrt::PasskeyManager::implementation
         co_return;
     }
 
-    winrt::IAsyncAction MainPage::vaultLockSwitch_Toggled(IInspectable const& sender, Microsoft::UI::Xaml::RoutedEventArgs const&)
-    {
-        auto toggleSwitch = sender.as<Microsoft::UI::Xaml::Controls::ToggleSwitch>();
-        bool toggleSwitchState = toggleSwitch.IsOn();
-
-        com_ptr<App> curApp = winrt::Microsoft::UI::Xaml::Application::Current().as<App>();
-        HWND hwnd = curApp->GetNativeWindowHandle();
-
-        auto weakThis = get_weak();
-        co_await winrt::resume_background();
-        auto unlockMethod = toggleSwitchState ? VaultUnlockMethod::Passkey : VaultUnlockMethod::Consent;
-        auto hr = PluginCredentialManager::getInstance().SetVaultUnlockMethod(unlockMethod);
-
-        co_await wil::resume_foreground(DispatcherQueue());
-        auto self = weakThis.get();
-        if (FAILED(hr))
-        {
-            toggleSwitch.IsOn(!toggleSwitchState);
-            if (self)
-            {
-                self->LogFailure(L"Failed to change 'Vault Unlock Control'", hr);
-            }
-        }
-        else if (self)
-        {
-            self->LogSuccess(L"Changed 'Vault Unlock Control Method'");
-        }
-
-        if (unlockMethod == VaultUnlockMethod::Passkey)
-        {
-            weakThis = get_weak();
-            co_await winrt::resume_background();
-            hr = PluginRegistrationManager::getInstance().CreateVaultPasskey(hwnd);
-
-            co_await wil::resume_foreground(DispatcherQueue());
-            self = weakThis.get();
-            if (SUCCEEDED(hr) || hr == NTE_EXISTS)
-            {
-                if (self)
-                {
-                    if (hr == NTE_EXISTS)
-                    {
-                        self->LogSuccess(L"Vault Unlock passkey already exists");
-                    }
-                    else
-                    {
-                        self->LogSuccess(L"Created passkey for Vault Unlock");
-                    }
-                }
-            }
-            else
-            {
-                toggleSwitch.IsOn(false);
-                if (self)
-                {
-                    if (hr == NTE_USER_CANCELLED || hr == HRESULT_FROM_WIN32(ERROR_CANCELLED))
-                    {
-                        self->LogWarning(L"Passkey registration cancelled", hr);
-                    }
-                    else
-                    {
-                        self->LogFailure(L"Failed to register passkey", hr);
-                    }
-
-                    if (hr == NTE_NOT_SUPPORTED)
-                    {
-                        self->LogWarning(L"Likely the authenticator chosen does not suppport PRF. This means the passkey was created in the authenticator, but not registered in Contoso. Delete it to try again.");
-                    }
-                }
-            }
-        }
-        co_return;
-    }
+    // Sample vault-unlock-method handler removed for release: face
+    // verification is the only unlock gate in FaceHello Passkey.
 
     winrt::IAsyncAction MainPage::silentOperationSwitch_Toggled(IInspectable const& sender, Microsoft::UI::Xaml::RoutedEventArgs const&)
     {
@@ -734,33 +658,6 @@ namespace winrt::PasskeyManager::implementation
         co_return;
     }
 
-    void MainPage::UpdateVaultUnlockControlText(bool isLocked)
-    {
-        if (isLocked)
-        {
-            VaultUnlockControl().Content(box_value(L"Vault Locked"));
-        }
-        else
-        {
-            VaultUnlockControl().Content(box_value(L"Vault Unlocked"));
-        }
-    }
-
-    winrt::IAsyncAction MainPage::VaultUnlockControl_IsCheckedChanged(winrt::Microsoft::UI::Xaml::Controls::ToggleSplitButton const& sender, winrt::Microsoft::UI::Xaml::Controls::ToggleSplitButtonIsCheckedChangedEventArgs const& args)
-    {
-        // Capture the value we need before switching context
-        bool toggleSplitState = sender.IsChecked();
-
-        auto hr = PluginCredentialManager::getInstance().SetVaultLock(toggleSplitState);
-
-        if (FAILED(hr))
-        {
-            LogFailure(L"Failed to change 'Simulate Vault Unlock'", hr);
-        }
-
-        UpdateVaultUnlockControlText(toggleSplitState);
-
-        co_return;
-    }
+    // Sample vault UI helpers removed for release (see MainPage.xaml).
 
 }

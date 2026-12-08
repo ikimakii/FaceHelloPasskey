@@ -37,7 +37,7 @@ namespace winrt::PasskeyManager::implementation
             DWORD cbKeyData = 0;
             unique_plugin_public_key pbKeyData = nullptr;
             HRESULT hr = WebAuthNPluginGetOperationSigningPublicKey(
-                contosoplugin_guid,
+                facehelloplugin_guid,
                 &cbKeyData,
                 &pbKeyData);
 
@@ -215,7 +215,7 @@ namespace winrt::PasskeyManager::implementation
 
     HRESULT ContosoPlugin::PerformUserVerification(
         HWND hWnd,
-        GUID transactionId,
+        GUID /*transactionId (unused: face gate replaces Hello UV)*/,
         PluginOperationType operationType,
         const std::vector<BYTE>& requestBuffer,
         wil::shared_cotaskmem_string rpName,
