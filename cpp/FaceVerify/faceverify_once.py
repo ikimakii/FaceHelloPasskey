@@ -252,17 +252,18 @@ def run_console_enroll(store, username) -> dict:
 
 
 def run_gui(store, target=None, username=None, mode="verify") -> dict:
-    """Small glass window with live preview. Detector/camera/session are
-    prepared on a worker thread so the window appears instantly."""
+    """Modern glassmorphism window with rounded live camera preview,
+    dynamic status border, and smooth fade transitions."""
     import threading
 
     import cv2
-    from PySide6.QtCore import Qt, QTimer
-    from PySide6.QtGui import QImage, QPixmap
+    from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QRectF, Qt, QTimer
+    from PySide6.QtGui import QImage, QPainter, QPainterPath, QPixmap
     from PySide6.QtWidgets import (
         QApplication,
         QHBoxLayout,
         QLabel,
+        QProgressBar,
         QPushButton,
         QVBoxLayout,
         QWidget,
@@ -283,64 +284,193 @@ def run_gui(store, target=None, username=None, mode="verify") -> dict:
     }
     outcome = {"payload": None}
 
+    is_enroll = mode == "enroll"
+    win_h = 492 if is_enroll else 468
+
     win = QWidget()
     win.setWindowTitle("FaceHello Passkey")
     win.setWindowFlags(
         Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint
     )
     win.setAttribute(Qt.WA_TranslucentBackground, True)
-    win.setFixedSize(540, 430)
+    win.setFixedSize(560, win_h)
 
     card = QWidget(win)
     card.setObjectName("card")
     card.setStyleSheet(
-        "QWidget#card { background: rgba(24, 28, 40, 0.82);"
-        " border: 1px solid rgba(255,255,255,0.18); border-radius: 18px; }"
-        "QLabel { color: #EAF2F8; background: transparent; }"
-        "QLabel#title { font-size: 19px; font-weight: 600; }"
-        "QLabel#instruction { font-size: 17px; font-weight: 600; color: #8FD3FF; }"
-        "QLabel#hint { font-size: 12px; color: rgba(234,242,248,0.72); }"
-        "QLabel#preview { background: rgba(0,0,0,0.38); border-radius: 12px;"
-        " border: 1px solid rgba(255,255,255,0.12); color: rgba(234,242,248,0.65); }"
-        "QPushButton { background: rgba(255,255,255,0.10);"
-        " border: 1px solid rgba(255,255,255,0.22); border-radius: 9px;"
-        " padding: 6px 16px; color: #EAF2F8; font-size: 13px; }"
-        "QPushButton:hover { background: rgba(255,255,255,0.20); }"
-        "QPushButton#closeBtn { padding: 2px 10px; font-size: 14px; }"
+        "QWidget#card {"
+        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:1,"
+        "    stop:0 rgba(22, 32, 58, 0.84),"
+        "    stop:0.5 rgba(16, 42, 58, 0.80),"
+        "    stop:1 rgba(37, 22, 59, 0.84));"
+        "  border: 1px solid rgba(255, 255, 255, 0.22);"
+        "  border-radius: 22px;"
+        "}"
+        "QLabel { color: #F1F5F9; background: transparent; font-family: 'Segoe UI Variable', 'Segoe UI', sans-serif; }"
+        "QLabel#iconBadge {"
+        "  background: rgba(56, 189, 248, 0.16);"
+        "  border: 1px solid rgba(56, 189, 248, 0.45);"
+        "  border-radius: 10px;"
+        "  color: #38BDF8;"
+        "  font-size: 15px;"
+        "  font-weight: 700;"
+        "}"
+        "QLabel#title { font-size: 16px; font-weight: 600; color: #F8FAFC; }"
+        "QLabel#modePill {"
+        "  background: rgba(255, 255, 255, 0.08);"
+        "  border: 1px solid rgba(255, 255, 255, 0.16);"
+        "  border-radius: 10px;"
+        "  padding: 3px 10px;"
+        "  font-size: 11px;"
+        "  font-weight: 600;"
+        "  color: #7DD3FC;"
+        "}"
+        "QWidget#previewFrame {"
+        "  background: rgba(8, 12, 24, 0.55);"
+        "  border: 1.5px solid rgba(56, 189, 248, 0.45);"
+        "  border-radius: 16px;"
+        "}"
+        "QWidget#previewFrame[status='success'] {"
+        "  border: 2px solid rgba(52, 211, 153, 0.88);"
+        "}"
+        "QWidget#previewFrame[status='error'] {"
+        "  border: 2px solid rgba(248, 113, 113, 0.88);"
+        "}"
+        "QLabel#preview {"
+        "  background: transparent;"
+        "  color: rgba(226, 232, 240, 0.72);"
+        "  font-size: 13px;"
+        "}"
+        "QLabel#instruction {"
+        "  background: rgba(10, 14, 26, 0.42);"
+        "  border: 1px solid rgba(255, 255, 255, 0.12);"
+        "  border-radius: 12px;"
+        "  padding: 10px 14px;"
+        "  font-size: 15px;"
+        "  font-weight: 600;"
+        "  color: #7DD3FC;"
+        "}"
+        "QLabel#instruction[status='success'] {"
+        "  background: rgba(16, 185, 129, 0.18);"
+        "  border: 1px solid rgba(52, 211, 153, 0.55);"
+        "  color: #6EE7B7;"
+        "}"
+        "QLabel#instruction[status='error'] {"
+        "  background: rgba(239, 68, 68, 0.18);"
+        "  border: 1px solid rgba(248, 113, 113, 0.55);"
+        "  color: #FCA5A5;"
+        "}"
+        "QLabel#hint { font-size: 11.5px; color: rgba(226, 232, 240, 0.68); }"
+        "QProgressBar {"
+        "  background: rgba(255, 255, 255, 0.08);"
+        "  border: 1px solid rgba(255, 255, 255, 0.14);"
+        "  border-radius: 5px;"
+        "  height: 8px;"
+        "  text-align: center;"
+        "}"
+        "QProgressBar::chunk {"
+        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
+        "    stop:0 #38BDF8, stop:1 #A855F7);"
+        "  border-radius: 4px;"
+        "}"
+        "QPushButton {"
+        "  background: rgba(255, 255, 255, 0.10);"
+        "  border: 1px solid rgba(255, 255, 255, 0.20);"
+        "  border-radius: 10px;"
+        "  padding: 7px 22px;"
+        "  color: #F8FAFC;"
+        "  font-size: 13px;"
+        "  font-weight: 500;"
+        "}"
+        "QPushButton:hover {"
+        "  background: rgba(255, 255, 255, 0.19);"
+        "  border: 1px solid rgba(255, 255, 255, 0.34);"
+        "}"
+        "QPushButton:pressed {"
+        "  background: rgba(255, 255, 255, 0.07);"
+        "}"
+        "QPushButton#closeBtn {"
+        "  padding: 0px;"
+        "  border-radius: 14px;"
+        "  font-size: 13px;"
+        "  font-weight: 600;"
+        "}"
+        "QPushButton#closeBtn:hover {"
+        "  background: rgba(248, 113, 113, 0.28);"
+        "  border: 1px solid rgba(248, 113, 113, 0.55);"
+        "  color: #FECACA;"
+        "}"
     )
+
     layout = QVBoxLayout(card)
-    layout.setContentsMargins(18, 14, 18, 16)
-    layout.setSpacing(10)
+    layout.setContentsMargins(20, 16, 20, 18)
+    layout.setSpacing(12)
 
     title_row = QHBoxLayout()
+    title_row.setSpacing(10)
+    icon_badge = QLabel("◉", card)
+    icon_badge.setObjectName("iconBadge")
+    icon_badge.setAlignment(Qt.AlignCenter)
+    icon_badge.setFixedSize(30, 30)
+
     title = QLabel("FaceHello Passkey", card)
     title.setObjectName("title")
+
+    mode_pill = QLabel("ENROLL FACE" if is_enroll else "FACE VERIFY", card)
+    mode_pill.setObjectName("modePill")
+
     close_btn = QPushButton("✕", card)
     close_btn.setObjectName("closeBtn")
+    close_btn.setFixedSize(28, 28)
+    close_btn.setCursor(Qt.PointingHandCursor)
+
+    title_row.addWidget(icon_badge)
     title_row.addWidget(title)
+    title_row.addWidget(mode_pill)
     title_row.addStretch(1)
     title_row.addWidget(close_btn)
     layout.addLayout(title_row)
 
-    preview = QLabel("Memuat kamera…", card)
+    preview_frame = QWidget(card)
+    preview_frame.setObjectName("previewFrame")
+    preview_frame.setFixedSize(520, 268)
+    preview_frame_layout = QVBoxLayout(preview_frame)
+    preview_frame_layout.setContentsMargins(4, 4, 4, 4)
+
+    preview = QLabel("Memuat kamera…", preview_frame)
     preview.setObjectName("preview")
     preview.setAlignment(Qt.AlignCenter)
-    preview.setFixedSize(504, 252)
-    layout.addWidget(preview, 0, Qt.AlignHCenter)
+    preview.setFixedSize(512, 260)
+    preview_frame_layout.addWidget(preview)
+    layout.addWidget(preview_frame, 0, Qt.AlignHCenter)
+
+    progress_bar = None
+    if is_enroll:
+        progress_bar = QProgressBar(card)
+        progress_bar.setRange(0, len(_ENROLL_STAGES) * 10)
+        progress_bar.setValue(0)
+        progress_bar.setTextVisible(False)
+        layout.addWidget(progress_bar)
 
     instruction = QLabel("Memuat model wajah…", card)
     instruction.setObjectName("instruction")
     instruction.setAlignment(Qt.AlignCenter)
     instruction.setWordWrap(True)
-    instruction.setMinimumHeight(48)
+    instruction.setMinimumHeight(46)
     layout.addWidget(instruction)
 
-    hint = QLabel("Lihat kamera • berkedip / menoleh sesuai perintah • cahaya cukup", card)
+    hint_text = (
+        "Posisikan wajah di tengah • ikuti arah kepala • pastikan cahaya cukup"
+        if is_enroll
+        else "Lihat kamera • berkedip / menoleh sesuai perintah • cahaya cukup"
+    )
+    hint = QLabel(hint_text, card)
     hint.setObjectName("hint")
     hint.setAlignment(Qt.AlignCenter)
     layout.addWidget(hint)
 
     cancel_btn = QPushButton("Batal / Cancel", card)
+    cancel_btn.setCursor(Qt.PointingHandCursor)
     cancel_btn_row = QHBoxLayout()
     cancel_btn_row.addStretch(1)
     cancel_btn_row.addWidget(cancel_btn)
@@ -350,6 +480,30 @@ def run_gui(store, target=None, username=None, mode="verify") -> dict:
     win_layout = QVBoxLayout(win)
     win_layout.setContentsMargins(0, 0, 0, 0)
     win_layout.addWidget(card)
+
+    def _set_status(status_name: str) -> None:
+        preview_frame.setProperty("status", status_name)
+        instruction.setProperty("status", status_name)
+        for widget in (preview_frame, instruction):
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
+
+    def _rounded_pixmap(src: QPixmap, w: int, h: int, radius: float = 13.0) -> QPixmap:
+        scaled = src.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        x = max(0, (scaled.width() - w) // 2)
+        y = max(0, (scaled.height() - h) // 2)
+        cropped = scaled.copy(x, y, w, h)
+        out = QPixmap(w, h)
+        out.fill(Qt.transparent)
+        painter = QPainter(out)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(0, 0, w, h), radius, radius)
+        painter.setClipPath(path)
+        painter.drawPixmap(0, 0, cropped)
+        painter.end()
+        return out
 
     # Drag the frameless window by its title area.
     drag = {"offset": None}
@@ -372,10 +526,19 @@ def run_gui(store, target=None, username=None, mode="verify") -> dict:
         screen.left() + (screen.width() - win.width()) // 2,
         screen.top() + (screen.height() - win.height()) // 2,
     )
+    win.setWindowOpacity(0.0)
     win.show()
     win.raise_()
     win.activateWindow()
     QTimer.singleShot(0, lambda: _apply_glass(int(win.winId())))
+
+    fade_in = QPropertyAnimation(win, b"windowOpacity")
+    fade_in.setDuration(220)
+    fade_in.setStartValue(0.0)
+    fade_in.setEndValue(1.0)
+    fade_in.setEasingCurve(QEasingCurve.OutCubic)
+    fade_in.start()
+    win._fade_in = fade_in
 
     def worker():
         try:
@@ -413,7 +576,11 @@ def run_gui(store, target=None, username=None, mode="verify") -> dict:
         state["finished"] = True
         outcome["payload"] = payload
         timer.stop()
-        instruction.setText(ok_text if payload.get("success") else fail_text)
+        ok = bool(payload.get("success"))
+        _set_status("success" if ok else "error")
+        if progress_bar is not None and ok:
+            progress_bar.setValue(progress_bar.maximum())
+        instruction.setText(ok_text if ok else fail_text)
         QTimer.singleShot(700, app.quit)
 
     def on_cancel():
@@ -436,6 +603,8 @@ def run_gui(store, target=None, username=None, mode="verify") -> dict:
         if ok:
             enroller.add(face)
             instruction.setText(f"{stage_prompt} • {enroller.collected}/{enroller.target}")
+            if progress_bar is not None:
+                progress_bar.setValue(state["stage"] * 10 + enroller.collected)
         else:
             instruction.setText(_REASON_ID.get(reason, reason) + f" • {stage_prompt}")
         if not enroller.done:
@@ -495,10 +664,7 @@ def run_gui(store, target=None, username=None, mode="verify") -> dict:
         h, w = rgb.shape[:2]
         image = QImage(rgb.data, w, h, w * 3, QImage.Format_RGB888).copy()
         preview.setPixmap(
-            QPixmap.fromImage(image).scaled(
-                preview.width(), preview.height(),
-                Qt.KeepAspectRatio, Qt.SmoothTransformation,
-            )
+            _rounded_pixmap(QPixmap.fromImage(image), preview.width(), preview.height())
         )
         if mode == "enroll":
             tick_enroll(frame)
