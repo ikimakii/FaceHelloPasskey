@@ -97,12 +97,19 @@ namespace FaceVerify
             {
                 return env;
             }
+            // Prefer pythonw.exe: the helper shows its own glass GUI window
+            // and must never open a terminal/console window.
+            std::wstring bundledW = L"C:\\Program Files\\FaceHello\\python\\pythonw.exe";
+            if (FileExists(bundledW))
+            {
+                return bundledW;
+            }
             std::wstring bundled = L"C:\\Program Files\\FaceHello\\python\\python.exe";
             if (FileExists(bundled))
             {
                 return bundled;
             }
-            return L"python.exe";
+            return L"pythonw.exe";
         }
 
         std::wstring ResolveHelperScript()
@@ -146,7 +153,7 @@ namespace FaceVerify
         }
     }
 
-    HRESULT VerifyFaceToUnlock()
+    HRESULT RunHelper(bool enroll)
     {
         std::wstring script = ResolveHelperScript();
         if (script.empty())
@@ -181,7 +188,7 @@ namespace FaceVerify
         si.hStdOutput = writePipe;
         si.hStdError = writePipe;
 
-        std::wstring cmdline = QuoteArg(python) + L" -u " + QuoteArg(script);
+        std::wstring cmdline = QuoteArg(python) + L" -u " + QuoteArg(script) + (enroll ? L" --enroll" : L"");
 
         PROCESS_INFORMATION pi{};
         BOOL created = CreateProcessW(python.c_str(), cmdline.data(), nullptr, nullptr, TRUE,
@@ -206,6 +213,8 @@ namespace FaceVerify
             nulInput = INVALID_HANDLE_VALUE;
         }
 
+        // The helper shows its own small glass window (always-on-top,
+        // centered) - there is no console window to position anymore.
         std::string captured;
         std::thread reader([&captured, readPipe]()
         {
@@ -217,7 +226,7 @@ namespace FaceVerify
             }
         });
 
-        DWORD wait = WaitForSingleObject(pi.hProcess, 120000);
+        DWORD wait = WaitForSingleObject(pi.hProcess, enroll ? 300000 : 120000);
         DWORD exitCode = ERROR_TIMEOUT;
         if (wait != WAIT_OBJECT_0)
         {
@@ -263,5 +272,20 @@ namespace FaceVerify
             return S_OK;
         }
         return E_FAIL;
+    }
+
+    HRESULT VerifyFaceToUnlock()
+    {
+        return RunHelper(false);
+    }
+
+    HRESULT EnrollFace()
+    {
+        return RunHelper(true);
+    }
+
+    bool EngineAvailable()
+    {
+        return FileExists(ResolvePython()) && !ResolveHelperScript().empty();
     }
 }

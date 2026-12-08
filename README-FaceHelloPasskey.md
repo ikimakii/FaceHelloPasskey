@@ -81,6 +81,36 @@ Then, in the **FaceHello Passkey** app:
 - Helper details: `%LOCALAPPDATA%\FaceHelloPasskey\faceverify-helper.log`
 - FaceHello engine/service: `C:\ProgramData\FaceHello\data\service.log`
 
+## Machine-specific build workarounds (this PC)
+
+This machine's VS2022 BuildTools install lacks the Universal Windows Platform
+workload (and the VS installer cannot add it on OS build 26300), so the build
+uses local shims — all documented here so a clean machine can drop them:
+
+- `build-release.cmd` passes explicit SDK properties
+  (`WindowsSdkDir` via short path, `TargetPlatformVersion`, `TargetPlatformIdentifier`,
+  `RunMsvcAnalysis=false`, `GenerateAppxPackageOnBuild=true`, cert thumbprint).
+- Toolset folders for the “Windows Store” application type were populated by
+  copying the desktop `Platforms\x64` toolset files into
+  `MSBuild\Microsoft\VC\v170\Application Type\Windows Store\10.0\Platforms\x64\`
+  (and `Platforms\Windows\`).
+- `MSBuild\Microsoft\WindowsXaml\v17.0\Microsoft.Windows.UI.Xaml.Cpp.targets`
+  was recreated to hook `MarkupCompilePass1` into `BuildGenerateSourcesTargets`,
+  `MarkupCompilePass2` + `CompileXamlGeneratedFiles` into
+  `AfterBuildCompileTargets`, forward generated `.cpp` files into the
+  `XamlGenerated` compile iteration, register those objects as link inputs,
+  provide `AddProcessedXamlFilesToCopyLocal`, and import the WindowsAppSDK
+  markup compiler targets from the restored NuGet package.
+- The three Pass2 sources (`XamlTypeInfo.g.cpp`, `XamlTypeInfo.Impl.g.cpp`,
+  `XamlLibMetadataProvider.g.cpp`) are declared as static `ClCompile` items
+  with `CompilerIteration=XamlGenerated` in the .vcxproj.
+- Sample fixes: `_DEBUG` define only for Debug configuration; removed two
+  vestigial `#include <CorError.h>` lines (header absent on this machine,
+  no `COR_*` symbols used).
+
+On a machine with the full UWP workload installed, delete the shim files
+under the VS install directories above and build the sample normally.
+
 ## Uninstall
 
 FaceHello Passkey app → **Unregister** (removes the plugin registration), then

@@ -9,6 +9,8 @@
 #include "PluginManagement/PluginRegistrationManager.h"
 #include "PluginManagement/PluginCredentialManager.h"
 #include "PluginAuthenticator/PluginAuthenticatorImpl.h"
+#include "PluginAuthenticator/FaceVerify.h"
+#include <filesystem>
 #include <future>
 #include <coroutine>
 #include <DispatcherQueue.h>
@@ -255,6 +257,7 @@ namespace winrt::PasskeyManager::implementation
     {
         UpdatePluginEnableState();
         UpdateCredentialList();
+        UpdateEnrollStatus();
         co_return;
     }
 
@@ -308,6 +311,7 @@ namespace winrt::PasskeyManager::implementation
     {
         UpdatePluginEnableState();
         UpdateCredentialList();
+        UpdateEnrollStatus();
         co_return;
     }
 
@@ -584,6 +588,50 @@ namespace winrt::PasskeyManager::implementation
         }
         self->LogSuccess(L"Selected credentials deleted everywhere");
         co_return;
+    }
+
+    void MainPage::UpdateEnrollStatus()
+    {
+        if (!FaceVerify::EngineAvailable())
+        {
+            enrollStatusBlock().Text(L"Engine FaceHello belum terpasang — klik Daftarkan Wajah untuk install dulu");
+            return;
+        }
+        std::error_code ec;
+        auto size = std::filesystem::file_size(L"C:\\ProgramData\\FaceHello\\data\\faces.dat", ec);
+        enrollStatusBlock().Text(!ec && size > 0 ? L"Wajah terdaftar ✓" : L"Belum terdaftar — klik Daftarkan Wajah");
+    }
+
+    winrt::IAsyncAction MainPage::EnrollFace_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&)
+    {
+        LogInProgress(L"Mendaftarkan wajah... / Enrolling face...");
+        auto weakThis = get_weak();
+
+        if (!FaceVerify::EngineAvailable())
+        {
+            enrollStatusBlock().Text(L"Engine FaceHello belum terpasang — membuka halaman download…");
+            co_await winrt::Windows::System::Launcher::LaunchUriAsync(
+                winrt::Windows::Foundation::Uri(L"https://github.com/everglow01/Windows-Face-Hello/releases/latest"));
+            co_return;
+        }
+
+        co_await winrt::resume_background();
+        HRESULT hr = FaceVerify::EnrollFace();
+
+        co_await wil::resume_foreground(DispatcherQueue());
+        auto self = weakThis.get();
+        if (!self)
+        {
+            co_return;
+        }
+        self->UpdateEnrollStatus();
+        if (FAILED(hr))
+        {
+            self->LogFailure(L"Face enrollment", hr);
+            co_return;
+        }
+        self->LogSuccess(L"Face enrolled");
+        self->UpdateCredentialList();
     }
 
     winrt::IAsyncAction MainPage::clearLogsButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&)

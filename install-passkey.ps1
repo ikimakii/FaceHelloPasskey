@@ -24,10 +24,17 @@ $cer = Join-Path $root 'cert\FaceHelloPasskey.cer'
 if (Test-Path $cer) {
     Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\CurrentUser\TrustedPeople' | Out-Null
     Write-Host 'Dev certificate trusted (CurrentUser\TrustedPeople)'
+    try {
+        Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' -ErrorAction Stop | Out-Null
+        Write-Host 'Dev certificate trusted (LocalMachine\TrustedPeople)'
+    } catch {
+        Write-Host "LocalMachine trust skipped (run elevated): $($_.Exception.Message)"
+    }
 }
 
 # 3. Install the newest built MSIX/MSIXBUNDLE
-$pkg = Get-ChildItem (Join-Path $root 'AppPackages') -Recurse -Include *.msixbundle, *.msix -ErrorAction SilentlyContinue |
+$pkg = Get-ChildItem $root -Recurse -Include *.msixbundle, *.msix -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notlike '*\cpp\packages\*' } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $pkg) {
     Write-Host 'ERROR: no .msix/.msixbundle found under AppPackages - build first (build-release.cmd)'

@@ -162,9 +162,42 @@ void App::OnLaunched(LaunchActivatedEventArgs const&)
     }
 }
 
+namespace
+{
+    // Foreground a window owned by another (background) process: attach to
+    // the current foreground thread's input queue first, otherwise Windows
+    // silently refuses SetForegroundWindow and the prompt stays buried
+    // behind the maximized browser.
+    bool FHForegroundWindow(HWND hwnd)
+    {
+        if (!hwnd)
+        {
+            return false;
+        }
+        HWND foreground = GetForegroundWindow();
+        DWORD foregroundTid = foreground ? GetWindowThreadProcessId(foreground, nullptr) : 0;
+        DWORD currentTid = GetCurrentThreadId();
+        bool attached = false;
+        if (foregroundTid && foregroundTid != currentTid)
+        {
+            attached = AttachThreadInput(currentTid, foregroundTid, TRUE) != FALSE;
+        }
+        BringWindowToTop(hwnd);
+        BOOL ok = SetForegroundWindow(hwnd);
+        if (attached)
+        {
+            AttachThreadInput(currentTid, foregroundTid, FALSE);
+        }
+        return ok != FALSE;
+    }
+}
+
 void App::SetupPluginWindow()
 {
     bool windowCreated = false;
+    // Minimize UI (silent) configuration: no application window at all.
+    // The glass face-verification window is the prompt in that mode.
+    // Show configuration: this window appears for the user to allow.
     if (m_pluginOperationOptions.silentMode)
     {
         SetEvent(m_hWindowReady.get());
@@ -181,6 +214,11 @@ void App::SetupPluginWindow()
 
     if (m_window.Visible())
     {
+        // FaceHello Passkey: an already-visible window may be buried behind
+        // the browser. Bring it to the front instead of silently returning.
+        HWND existingNative = m_window.as<MainWindow>()->GetNativeWindowHandle();
+        FHForegroundWindow(existingNative);
+        m_window.Activate();
         return;
     }
 
@@ -204,24 +242,35 @@ void App::SetupPluginWindow()
     }
 
     HWND windowNative = m_window.as<MainWindow>()->GetNativeWindowHandle();
-    HWND& clientWindowHandle = m_pluginOperationOptions.hWnd;
 
-    SetWindowLongPtr(windowNative, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(clientWindowHandle));
+    // FaceHello Passkey: do NOT parent this window to the browser window.
+    // An owned cross-process window becomes unclickable (its buttons do not
+    // respond) unless maximized. Keep it a normal independent top-level
+    // window, small and fully inside the work area, so it stays clickable.
 
-    RECT rc, rcClient, rcWindow;
-    GetWindowRect(clientWindowHandle, &rcClient);
-    GetWindowRect(windowNative, &rcWindow);
-    CopyRect(&rc, &rcClient);
+    // Fix the size of the window (FaceHello Passkey: small glass prompt,
+    // tall enough that the Save/Cancel row is never clipped). Sizes are in
+    // DIPs: multiply by the window DPI scale (this PC runs at 175%, where a
+    // raw 460px window is only ~263 DIPs tall and clips the button row).
+    double dpiScale = GetDpiForWindow(windowNative) / 96.0;
+    if (dpiScale <= 0)
+    {
+        dpiScale = 1.0;
+    }
+    int width = static_cast<int>(560 * dpiScale + 0.5);
+    int height = static_cast<int>(460 * dpiScale + 0.5);
 
-    // Fix the size of the window
-    int width = 550;
-    int height = 450;
-
-    // Align the center of the window.
-    int clientCenterX = (rcClient.right + rcClient.left) / 2;
-    int clientCenterY = (rcClient.bottom + rcClient.top) / 2;
-    int newX = max(clientCenterX - width / 2, 0);
-    int newY = max(clientCenterY - height / 2, 0);
+    // Center on the primary work area (fully visible, never off-screen).
+    RECT work{};
+    int newX = 0;
+    int newY = 0;
+    if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0))
+    {
+        width = min(width, work.right - work.left);
+        height = min(height, work.bottom - work.top);
+        newX = work.left + max((work.right - work.left - width) / 2, 0);
+        newY = work.top + max((work.bottom - work.top - height) / 2, 0);
+    }
 
     SetWindowPos(windowNative,
         HWND_TOP,
@@ -229,12 +278,13 @@ void App::SetupPluginWindow()
         newY,
         width,
         height,
-        SWP_ASYNCWINDOWPOS);
+        SWP_SHOWWINDOW);
 
-    if (windowCreated)
-    {
-        m_window.Activate();
-    }
+    // FaceHello Passkey: always foreground the prompt window (the ceremony
+    // is usually initiated from a maximized browser, which would otherwise
+    // bury this window and force the user to hunt/maximize it manually).
+    FHForegroundWindow(windowNative);
+    m_window.Activate();
     SetEvent(m_hWindowReady.get());
 }
 

@@ -96,6 +96,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros">
     <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+    <_FHDebugDefine Condition="'$(Configuration)'=='Debug'">_DEBUG;</_FHDebugDefine>
     <AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
     <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
     <AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
@@ -113,7 +114,7 @@
       <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
       <WarningLevel>Level4</WarningLevel>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
-      <PreprocessorDefinitions>DISABLE_XAML_GENERATED_MAIN;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>DISABLE_XAML_GENERATED_MAIN;$(_FHDebugDefine)%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir)Generated Files;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -204,6 +205,16 @@
     </ClCompile>
     <ClCompile Include="App.xaml.cpp">
       <DependentUpon>App.xaml</DependentUpon>
+    </ClCompile>
+    <!-- XAML Pass2 generated sources (created by MarkupCompilePass2 into $(IntDir)) -->
+    <ClCompile Include="$(IntDir)XamlTypeInfo.g.cpp">
+      <CompilerIteration>XamlGenerated</CompilerIteration>
+    </ClCompile>
+    <ClCompile Include="$(IntDir)XamlTypeInfo.Impl.g.cpp">
+      <CompilerIteration>XamlGenerated</CompilerIteration>
+    </ClCompile>
+    <ClCompile Include="$(IntDir)XamlLibMetadataProvider.g.cpp">
+      <CompilerIteration>XamlGenerated</CompilerIteration>
     </ClCompile>
     <ClCompile Include="MainWindow.xaml.cpp">
       <DependentUpon>MainWindow.xaml</DependentUpon>

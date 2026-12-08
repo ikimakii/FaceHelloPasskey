@@ -154,6 +154,32 @@ namespace winrt::PasskeyManager::implementation
             return S_OK;
         }
 
+        // Foreground a window owned by another (background) process:
+        // attach to the foreground thread's input queue first, otherwise
+        // Windows silently refuses SetForegroundWindow.
+        bool FHForegroundWindow(HWND hwnd)
+        {
+            if (!hwnd)
+            {
+                return false;
+            }
+            HWND foreground = GetForegroundWindow();
+            DWORD foregroundTid = foreground ? GetWindowThreadProcessId(foreground, nullptr) : 0;
+            DWORD currentTid = GetCurrentThreadId();
+            bool attached = false;
+            if (foregroundTid && foregroundTid != currentTid)
+            {
+                attached = AttachThreadInput(currentTid, foregroundTid, TRUE) != FALSE;
+            }
+            BringWindowToTop(hwnd);
+            BOOL ok = SetForegroundWindow(hwnd);
+            if (attached)
+            {
+                AttachThreadInput(currentTid, foregroundTid, FALSE);
+            }
+            return ok != FALSE;
+        }
+
         HRESULT WaitAndCheckVaultUnlockCompleted()
         {
             try
@@ -203,6 +229,28 @@ namespace winrt::PasskeyManager::implementation
             RETURN_HR_IF(E_UNEXPECTED, !curApp->GetDispatcherQueue().TryEnqueue([curApp, hWnd, operationType, rpName, userName]()
             {
                 curApp->SetPluginPerformOperationOptions(hWnd, operationType, rpName.get(), userName.get());
+            }));
+
+            // FaceHello Passkey: bring the (small) operation window to the
+            // front so the user sees the prompt immediately instead of
+            // having to find it behind the browser. Never fullscreen.
+            RETURN_HR_IF(E_UNEXPECTED, !curApp->GetDispatcherQueue().TryEnqueue([curApp]()
+            {
+                if (!curApp->m_window)
+                {
+                    return; // Silent/minimized UI: no app window to foreground.
+                }
+                HWND hwnd = curApp->GetNativeWindowHandle();
+                if (hwnd)
+                {
+                    // Small window, front and center - never fullscreen,
+                    // never topmost-owned (that made buttons unclickable).
+                    FHForegroundWindow(hwnd);
+                }
+                if (curApp->m_window)
+                {
+                    curApp->m_window.Activate();
+                }
             }));
 
             // FaceHello Passkey: no simulated vault-unlock dialog. The webcam
@@ -562,7 +610,7 @@ namespace winrt::PasskeyManager::implementation
             THROW_IF_FAILED(NCryptCreatePersistedKey(
                 hProvider.get(),
                 &hKey,
-                BCRYPT_ECDH_P256_ALGORITHM,
+                BCRYPT_ECDSA_P256_ALGORITHM,
                 keyNameStr.c_str(),
                 0,
                 NCRYPT_OVERWRITE_KEY_FLAG));
@@ -578,14 +626,17 @@ namespace winrt::PasskeyManager::implementation
                 sizeof(exportPolicy),
                 NCRYPT_PERSIST_FLAG);
 
-            // signing only (WebAuthn assertion keys never need decryption)
+            // Signing only. Best-effort: the TPM provider rejects
+            // pre-finalize property sets (0x80090009) and its ECDSA_P256
+            // template already defaults to signing usage, while the
+            // software provider accepts the explicit property.
             DWORD keyUsage = NCRYPT_ALLOW_SIGNING_FLAG;
-            THROW_IF_FAILED(NCryptSetProperty(
+            (void)NCryptSetProperty(
                 hKey.get(),
                 NCRYPT_KEY_USAGE_PROPERTY,
                 reinterpret_cast<PBYTE>(&keyUsage),
                 sizeof(keyUsage),
-                NCRYPT_PERSIST_FLAG));
+                NCRYPT_PERSIST_FLAG);
 
             HWND hWnd;
             if (curApp->GetSilentMode())

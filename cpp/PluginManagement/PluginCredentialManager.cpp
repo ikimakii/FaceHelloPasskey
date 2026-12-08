@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "PluginCredentialManager.h"
-#include <CorError.h>
 #include <Credential.h>
 #include <wil/registry_helpers.h>
 #include <wil/safecast.h>
@@ -25,6 +24,10 @@ namespace winrt::PasskeyManager::implementation
 
     HRESULT PluginCredentialManager::AddAllPluginCredentials()
     {
+        // FaceHello Passkey: always reload from disk/cache first so a
+        // freshly launched app does not see an empty in-memory map.
+        ReloadCredentialManager();
+
         // WEBAUTHN_PLUGIN_CREDENTIAL_DETAILS: This structure represents credential metadata
         // that can be shared with the platform to enable various user experience scenarios.
         std::vector<WEBAUTHN_PLUGIN_CREDENTIAL_DETAILS> credentialDetailList;
@@ -55,7 +58,12 @@ namespace winrt::PasskeyManager::implementation
             }
         }
 
-        RETURN_HR_IF(E_FAIL, credentialDetailList.empty());
+        // Nothing to sync is not an error (e.g. right after a reinstall
+        // the local DB is empty while the platform cache was also reset).
+        if (credentialDetailList.empty())
+        {
+            return S_OK;
+        }
 
         // Call the API to add credentials to the platform database
         RETURN_IF_FAILED(WebAuthNPluginAuthenticatorAddCredentials(

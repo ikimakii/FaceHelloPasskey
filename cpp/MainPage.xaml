@@ -1,5 +1,6 @@
 <Page
     x:Class="PasskeyManager.MainPage"
+    Background="Transparent"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -136,8 +137,9 @@
 
                 <StackPanel
                     Grid.Column="1"
-                    Orientation="Horizontal"
-                    Spacing="8">
+                    Orientation="Vertical"
+                    Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
                     <ToggleSplitButton
                         x:Name="VaultUnlockControl"
                         Content="Vault Unlocked"
@@ -181,6 +183,18 @@
                             </DataTemplate>
                         </ToggleSwitch.HeaderTemplate>
                     </ToggleSwitch>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button
+                        x:Name="enrollFaceButton"
+                        Click="EnrollFace_Click"
+                        Content="Daftarkan Wajah / Enroll Face"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <TextBlock
+                        x:Name="enrollStatusBlock"
+                        VerticalAlignment="Center"
+                        Text="Memeriksa status wajah..." />
+                </StackPanel>
                 </StackPanel>
             </Grid>
 
